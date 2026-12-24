@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LoveStrona — Kuba & Maja</title>
+  <style>
+    :root {
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --text: #2d1b22;
+      --muted: #7a5c66;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --border: #f3d1d9;
+      --shadow: 0 12px 30px rgba(225, 29, 72, 0.12);
+    }
+
+    [data-theme="gold"] {
+      --bg: #fffbf0;
+      --card: #ffffff;
+      --text: #2d2415;
+      --muted: #7c6a4a;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --border: #f5deb3;
+      --shadow: 0 12px 30px rgba(217, 119, 6, 0.12);
+    }
+
+    [data-theme="lavender"] {
+      --bg: #f8f5ff;
+      --card: #ffffff;
+      --text: #231a33;
+      --muted: #695b85;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --border: #ddd6fe;
+      --shadow: 0 12px 30px rgba(124, 58, 237, 0.12);
+    }
+
+    [data-theme="crimson"] {
+      --bg: #fff1f2;
+      --card: #ffffff;
+      --text: #2a0f14;
+      --muted: #75464f;
+      --accent: #9f1239;
+      --accent-soft: #fecdd3;
+      --border: #fda4af;
+      --shadow: 0 12px 30px rgba(159, 18, 57, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-heart {
+      font-size: 42px;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .lock-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .lock-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 14px;
+      font-size: 22px;
+      letter-spacing: 8px;
+      text-align: center;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .hero-photo-wrap {
+      margin-top: 20px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      background: var(--bg);
+    }
+
+    .hero-photo-wrap img,
+    .gallery-item img,
+    .photo-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .gallery-item {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 4 / 5;
+      background: var(--bg);
+    }
+
+    .gallery-item.wide {
+      grid-column: span 2;
+      aspect-ratio: 16 / 10;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .counter-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .counter-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .counter-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .letter-text {
+      font-size: 16px;
+      line-height: 1.75;
+      white-space: pre-line;
+      color: var(--text);
+    }
+
+    .reason-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-menu {
+      position: fixed;
+      top: 62px;
+      right: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 60;
+      min-width: 170px;
+    }
+
+    .theme-menu.open {
+      display: flex;
+    }
+
+    .theme-opt {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-opt:hover {
+      background: var(--accent-soft);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 10, 15, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .photo-edit-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .photo-edit-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .photo-preview-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .photo-edit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .qr-box img {
+      width: 176px;
+      height: 176px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid var(--border);
+      margin: 10px auto;
+      display: block;
+    }
+
+    .qr-url {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .counter-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-heart">❤️</div>
+      <div class="lock-title" id="lock-names">Kuba & Maja</div>
+      <div class="lock-subtitle">Wpisz kod, aby otworzyć prezent</div>
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="10" placeholder="••••" />
+      <button class="btn-primary" onclick="unlockSite()">Odblokuj</button>
+      <div class="error-msg" id="pin-error"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand" id="nav-brand">Kuba & Maja</div>
+    <div class="top-actions">
+      <button class="chip-btn" onclick="toggleThemeMenu()">🎨 Kolor</button>
+      <button class="chip-btn" onclick="openEditAuth()">✏️ Edytuj</button>
+    </div>
+  </header>
+
+  <div class="theme-menu" id="theme-menu">
+    <button class="theme-opt" onclick="setTheme('rose')"><span class="dot" style="background:#e11d48"></span> Różowy (Rose)</button>
+    <button class="theme-opt" onclick="setTheme('gold')"><span class="dot" style="background:#d97706"></span> Złoty (Gold)</button>
+    <button class="theme-opt" onclick="setTheme('lavender')"><span class="dot" style="background:#7c3aed"></span> Lawenda</button>
+    <button class="theme-opt" onclick="setTheme('crimson')"><span class="dot" style="background:#9f1239"></span> Szkarłat</button>
+  </div>
+
+  <main class="container">
+    <section class="card hero">
+      <div class="hero-badge" id="hero-badge">Nasza historia</div>
+      <h1 id="hero-title">Kuba & Maja</h1>
+      <p id="hero-subtitle">Od pierwszego spotkania każdy dzień z Tobą jest wyjątkowy.</p>
+
+      <div class="hero-photo-wrap">
+        <img id="photo-hero" src="" alt="Zdjęcie główne" />
+      </div>
+
+      <div class="counter-grid">
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-days">0</div>
+          <div class="counter-label">Dni</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-hours">0</div>
+          <div class="counter-label">Godzin</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-mins">0</div>
+          <div class="counter-label">Minut</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-secs">0</div>
+          <div class="counter-label">Sekund</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">📸 Chwile zatrzymane na zawsze</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <img id="photo-gal-1" src="" alt="Wspomnienie 1" />
+        </div>
+        <div class="gallery-item">
+          <img id="photo-gal-2" src="" alt="Wspomnienie 2" />
+        </div>
+        <div class="gallery-item wide">
+          <img id="photo-gal-3" src="" alt="Wspomnienie 3" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">💌 <span id="letter-title">List dla Ciebie</span></h2>
+      <div class="letter-text" id="letter-body"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">✨ Za co Cię kocham</h2>
+      <div class="reason-box" id="reason-display">Kliknij przycisk poniżej, aby wylosować powód ❤️</div>
+      <button class="btn-primary" onclick="nextReason()">Wylosuj kolejny powód</button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal" style="max-width:340px; text-align:center;">
+      <div class="modal-header">
+        <h3>Hasło administratora</h3>
+        <button class="close-btn" onclick="closeAuthModal()">×</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Wpisz kod edycji, aby zmienić zawartość strony:</p>
+      <input type="password" id="edit-pass-input" class="pin-input" inputmode="numeric" placeholder="••••••••" />
+      <button class="btn-primary" onclick="verifyEditPass()">Wejdź do edycji</button>
+      <div class="error-msg" id="edit-pass-error"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edytuj LoveStronę</h3>
+        <button class="close-btn" onclick="closeEditModal()">×</button>
+      </div>
+
+      <div class="qr-box">
+        <div style="font-size:14px; font-weight:700;">📱 Kod QR do zeskanowania strony</div>
+        <div class="qr-url" id="qr-target-url"></div>
+        <div id="qr-visual-wrap" style="display:none;">
+          <img id="qr-image" src="" alt="Kod QR strony" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="qr-toggle-btn" onclick="toggleQrCode()">🔲 Pokaż kod QR</button>
+          <button type="button" class="mini-btn" onclick="copyPageLink()">🔗 Kopiuj link</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Imiona (np. Kuba & Maja)</label>
+        <input type="text" id="edit-names" />
+      </div>
+      <div class="field">
+        <label>Kod PIN do odblokowania strony</label>
+        <input type="text" id="edit-pin" />
+      </div>
+      <div class="field">
+        <label>Data startu licznika</label>
+        <input type="datetime-local" id="edit-date" />
+      </div>
+      <div class="field">
+        <label>Podtytuł pod imionami</label>
+        <input type="text" id="edit-subtitle" />
+      </div>
+
+      <div class="field">
+        <label>Zdjęcia (wgraj z urządzenia, wklej link URL lub wylosuj nowe)</label>
+        <div id="edit-photos-list"></div>
+      </div>
+
+      <div class="field">
+        <label>Tytuł listu</label>
+        <input type="text" id="edit-letter-title" />
+      </div>
+      <div class="field">
+        <label>Treść listu</label>
+        <textarea id="edit-letter-body"></textarea>
+      </div>
+      <div class="field">
+        <label>Powody (każdy w nowej linii)</label>
+        <textarea id="edit-reasons"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeEditModal()">Anuluj</button>
+        <button class="btn-primary" style="flex:1;" onclick="saveData()">Zapisz zmiany</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EDIT_MASTER_CODE = "27012005";
+
+    const PHOTO_SLOTS = [
+      { key: "hero", elId: "photo-hero", label: "Zdjęcie główne" },
+      { key: "gal1", elId: "photo-gal-1", label: "Galeria — zdjęcie 1" },
+      { key: "gal2", elId: "photo-gal-2", label: "Galeria — zdjęcie 2" },
+      { key: "gal3", elId: "photo-gal-3", label: "Galeria — zdjęcie 3 (szerokie)" }
+    ];
+
+    function randomSamplePhoto(seedOffset = 0) {
+      const seed = Date.now() + seedOffset + Math.floor(Math.random() * 10000);
+      return `https://picsum.photos/seed/${seed}/900/700`;
+    }
+
+    const DEFAULT_DATA = {
+      names: "Kuba & Maja",
+      pin: "2007",
+      startDate: "2023-05-12T18:00",
+      subtitle: "Od pierwszego spotkania każdy dzień z Tobą jest wyjątkowy.",
+      photos: {
+        hero: "https://picsum.photos/seed/love-hero-101/900/600",
+        gal1: "https://picsum.photos/seed/love-gal-202/700/900",
+        gal2: "https://picsum.photos/seed/love-gal-303/700/900",
+        gal3: "https://picsum.photos/seed/love-gal-404/900/600"
+      },
+      letterTitle: "List dla Ciebie",
+      letterBody: "Kochana Maju,\n\ndziękuję Ci za każdy uśmiech, każdą wspólną rozmowę i za to, że jesteś przy mnie w dobrych i gorszych chwilach. Ta strona to mała kapsuła naszych wspomnień.\n\nZawsze Twój,\nKuba ❤️",
+      reasons: [
+        "Twój uśmiech potrafi naprawić nawet najgorszy dzień.",
+        "Za to, jak uważnie słuchasz, kiedy opowiadam o ważnych rzeczach.",
+        "Za nasze wspólne żarty, które rozumiemy tylko my.",
+        "Za ciepło i spokój, które czuję zawsze, gdy jesteś obok."
+      ],
+      theme: "rose"
+    };
+
+    let siteData = loadData();
+    let draftPhotos = { ...siteData.photos };
+    let currentReasonIndex = -1;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem("lovestrona_data");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_DATA,
+            ...parsed,
+            photos: { ...DEFAULT_DATA.photos, ...(parsed.photos || {}) }
+          };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_DATA, photos: { ...DEFAULT_DATA.photos } };
+    }
+
+    function applyData() {
+      document.title = "LoveStrona — " + siteData.names;
+      document.getElementById("lock-names").textContent = siteData.names;
+      document.getElementById("nav-brand").textContent = siteData.names;
+      document.getElementById("hero-title").textContent = siteData.names;
+      document.getElementById("hero-subtitle").textContent = siteData.subtitle;
+      document.getElementById("letter-title").textContent = siteData.letterTitle;
+      document.getElementById("letter-body").textContent = siteData.letterBody;
+
+      PHOTO_SLOTS.forEach(slot => {
+        const img = document.getElementById(slot.elId);
+        if (img) img.src = siteData.photos[slot.key] || DEFAULT_DATA.photos[slot.key];
+      });
+
+      setTheme(siteData.theme || "rose", false);
+      updateCounter();
+    }
+
+    function refreshQrInfo() {
+      const url = window.location.href;
+      document.getElementById("qr-target-url").textContent = url;
+      const qrImg = document.getElementById("qr-image");
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(url);
+    }
+
+    function toggleQrCode() {
+      refreshQrInfo();
+      const wrap = document.getElementById("qr-visual-wrap");
+      const btn = document.getElementById("qr-toggle-btn");
+      const isHidden = wrap.style.display === "none";
+      wrap.style.display = isHidden ? "block" : "none";
+      btn.textContent = isHidden ? "🙈 Ukryj kod QR" : "🔲 Pokaż kod QR";
+    }
+
+    function copyPageLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      const urlEl = document.getElementById("qr-target-url");
+      urlEl.textContent = "Skopiowano: " + url;
+      setTimeout(() => {
+        urlEl.textContent = url;
+      }, 1800);
+    }
+
+    function unlockSite() {
+      const input = document.getElementById("pin-input").value.trim();
+      const error = document.getElementById("pin-error");
+      if (input === siteData.pin) {
+        error.textContent = "";
+        document.getElementById("lock-screen").classList.add("hidden");
+      } else {
+        error.textContent = "Nieprawidłowy kod. Spróbuj ponownie.";
+      }
+    }
+
+    document.getElementById("pin-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") unlockSite();
+    });
+
+    function updateCounter() {
+      const start = new Date(siteData.startDate).getTime();
+      const now = Date.now();
+      let diff = Math.max(0, Math.floor((now - start) / 1000));
+
+      const days = Math.floor(diff / 86400);
+      diff %= 86400;
+      const hours = Math.floor(diff / 3600);
+      diff %= 3600;
+      const mins = Math.floor(diff / 60);
+      const secs = diff % 60;
+
+      document.getElementById("cnt-days").textContent = days;
+      document.getElementById("cnt-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cnt-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cnt-secs").textContent = String(secs).padStart(2, "0");
+    }
+
+    function nextReason() {
+      const list = siteData.reasons.filter(r => r.trim().length > 0);
+      if (!list.length) return;
+      currentReasonIndex = (currentReasonIndex + 1) % list.length;
+      document.getElementById("reason-display").textContent = list[currentReasonIndex];
+    }
+
+    function toggleThemeMenu() {
+      document.getElementById("theme-menu").classList.toggle("open");
+    }
+
+    function setTheme(theme, save = true) {
+      if (theme === "rose") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+      document.getElementById("theme-menu").classList.remove("open");
+      if (save) {
+        siteData.theme = theme;
+        try {
+          localStorage.setItem("lovestrona_data", JSON.stringify(siteData));
+        } catch (e) {}
+      }
+    }
+
+    function openEditAuth() {
+      document.getElementById("edit-pass-input").value = "";
+      document.getElementById("edit-pass-error").textContent = "";
+      document.getElementById("auth-modal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.remove("open");
+    }
+
+    function verifyEditPass() {
+      const val = document.getElementById("edit-pass-input").value.trim();
+      const err = document.getElementById("edit-pass-error");
+      if (val === EDIT_MASTER_CODE) {
+        closeAuthModal();
+        openEditModal();
+      } else {
+        err.textContent = "Błędny kod edycji!";
+      }
+    }
+
+    document.getElementById("edit-pass-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") verifyEditPass();
+    });
+
+    function renderPhotoEditors() {
+      const listEl = document.getElementById("edit-photos-list");
+      listEl.innerHTML = "";
+
+      PHOTO_SLOTS.forEach((slot, idx) => {
+        const currentUrl = draftPhotos[slot.key] || "";
+        const box = document.createElement("div");
+        box.className = "photo-edit-box";
+        box.innerHTML = `
+          <div class="photo-edit-top">
+            <div class="photo-preview-wrap">
+              <img class="photo-preview" src="${currentUrl}" alt="${slot.label}" />
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:700; margin-bottom:6px;">${slot.label}</div>
+              <input type="text" placeholder="Wklej link URL (https://...)" value="${currentUrl.startsWith("data:") ? "" : currentUrl}" data-key="${slot.key}" class="photo-url-input" />
+            </div>
+          </div>
+          <div class="photo-edit-actions">
+            <label class="mini-btn">
+              📁 Wybierz z urządzenia
+              <input type="file" accept="image/*" style="display:none;" data-key="${slot.key}" class="photo-file-input" />
+            </label>
+            <button type="button" class="mini-btn" onclick="randomizeSinglePhoto('${slot.key}', ${idx})">🎲 Losuj nowe</button>
+          </div>
+        `;
+        listEl.appendChild(box);
+      });
+
+      listEl.querySelectorAll(".photo-url-input").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const k = e.target.getAttribute("data-key");
+          draftPhotos[k] = e.target.value.trim();
+          const preview = e.target.closest(".photo-edit-box").querySelector(".photo-preview");
+          if (draftPhotos[k]) preview.src = draftPhotos[k];
+        });
+      });
+
+      listEl.querySelectorAll(".photo-file-input").forEach(fileInp => {
+        fileInp.addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const k = e.target.getAttribute("data-key");
+          const reader = new FileReader();
+          reader.onload = ev => {
+            draftPhotos[k] = ev.target.result;
+            const box = e.target.closest(".photo-edit-box");
+            box.querySelector(".photo-preview").src = ev.target.result;
+            const urlInp = box.querySelector(".photo-url-input");
+            if (urlInp) urlInp.value = "";
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+    }
+
+    function randomizeSinglePhoto(key, idx) {
+      draftPhotos[key] = randomSamplePhoto(idx * 37);
+      renderPhotoEditors();
+    }
+
+    function openEditModal() {
+      draftPhotos = { ...siteData.photos };
+      document.getElementById("edit-names").value = siteData.names;
+      document.getElementById("edit-pin").value = siteData.pin;
+      document.getElementById("edit-date").value = siteData.startDate;
+      document.getElementById("edit-subtitle").value = siteData.subtitle;
+      document.getElementById("edit-letter-title").value = siteData.letterTitle;
+      document.getElementById("edit-letter-body").value = siteData.letterBody;
+      document.getElementById("edit-reasons").value = siteData.reasons.join("\n");
+      document.getElementById("qr-visual-wrap").style.display = "none";
+      document.getElementById("qr-toggle-btn").textContent = "🔲 Pokaż kod QR";
+      refreshQrInfo();
+      renderPhotoEditors();
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-modal").classList.remove("open");
+    }
+
+    function saveData() {
+      siteData.names = document.getElementById("edit-names").value.trim() || DEFAULT_DATA.names;
+      siteData.pin = document.getElementById("edit-pin").value.trim() || DEFAULT_DATA.pin;
+      siteData.startDate = document.getElementById("edit-date").value || DEFAULT_DATA.startDate;
+      siteData.subtitle = document.getElementById("edit-subtitle").value.trim();
+      siteData.letterTitle = document.getElementById("edit-letter-title").value.trim();
+      siteData.letterBody = document.getElementById("edit-letter-body").value;
+      siteData.reasons = document.getElementById("edit-reasons").value
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      PHOTO_SLOTS.forEach(slot => {
+        const val = (draftPhotos[slot.key] || "").trim();
+        siteData.photos[slot.key] = val || DEFAULT_DATA.photos[slot.key];
+      });
+
+      try {
+        localStorage.setItem("lovestrona_data", JSON.stringify(siteData));
+      } catch (e) {}
+
+      applyData();
+      closeEditModal();
+    }
+
+    applyData();
+    setInterval(updateCounter, 1000);
+  </script>
+</body>
+</html>
